@@ -27,6 +27,12 @@ jobs:
           python3 scripts/gen_stress.py
           iverilog -g2012 -s tb_stress -o build/stress rtl/ddr_controller.sv tb/ddr_assertions.sv tb/tb_stress.sv
           vvp build/stress | tee proof/stress.log
+      - name: DRAM command and timing model
+        shell: bash
+        run: |
+          set -euo pipefail
+          iverilog -g2012 -s tb_dram_model -o build/dram tb/dram_model.sv tb/tb_dram_model.sv
+          vvp build/dram | tee proof/dram-model.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

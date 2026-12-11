@@ -5,6 +5,10 @@
 
 A self-checking SystemVerilog environment for a 256x32 request/response memory. The repository keeps its historical name, but the implemented DUT is not a DDR4 controller or PHY. It has no DRAM banks, ACT/PRE commands, refresh, bursts, or DDR timing parameters. The modular environment is UVM-inspired, not an implementation of the UVM class library.
 
+## DRAM command-level verification
+
+The standalone [DRAM model](docs/DRAM_MODEL.md) exercises ACT, PRE, RD, WR, and refresh with bank state and cycle timing checks. The Icarus test passed 70 checks and rejected a tRCD checker mutant. The existing request-level controller uses the interface below.
+
 ## Contract
 
 - Requests are accepted every cycle (`req_ready=1`). Addresses select words 0..255.
