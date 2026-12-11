@@ -21,11 +21,11 @@ module dram_model #(
                            RP=5, RC=6, WR_RECOVERY=7, RFC=8, REFI=9;
     localparam WORDS_PER_BANK = 1 << (ROW_BITS + COL_BITS);
     logic [BANKS-1:0] active;
-    logic [ROW_BITS-1:0] open_row [BANKS];
-    int unsigned cycle, refresh_allowed, refresh_due;
-    int unsigned column_allowed [BANKS], precharge_allowed [BANKS];
-    int unsigned activate_after_pre [BANKS], activate_after_act [BANKS];
-    int unsigned write_recovered [BANKS];
+    logic [ROW_BITS-1:0] open_row [0:BANKS-1];
+    logic [31:0] cycle, refresh_allowed, refresh_due;
+    logic [31:0] column_allowed [0:BANKS-1], precharge_allowed [0:BANKS-1];
+    logic [31:0] activate_after_pre [0:BANKS-1], activate_after_act [0:BANKS-1];
+    logic [31:0] write_recovered [0:BANKS-1];
     logic [31:0] storage [BANKS * WORDS_PER_BANK];
     localparam INDEX_BITS = $clog2(BANKS * WORDS_PER_BANK);
     wire [INDEX_BITS-1:0] index_word = INDEX_BITS'({bank, open_row[bank], col});
