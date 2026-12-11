@@ -77,6 +77,13 @@ module tb_dram_model;
         @(posedge clk);
         #1;
         issue(RD, 0, 0, 2);
+        issue(ACT, 0, 1, 0);
+        repeat (3) issue(NOP, 0, 0, 0);
+        issue(PRE, 0, 0, 0);   // exactly tRAS
+        issue(NOP, 0, 0, 0);
+        issue(ACT, 0, 1, 6);   // tRP satisfied, tRC still outstanding
+        issue(NOP, 0, 0, 0);
+        issue(ACT, 0, 1, 0);   // exactly tRC
         $display("PASS: DRAM command model checks=%0d", checks);
         $finish;
     end

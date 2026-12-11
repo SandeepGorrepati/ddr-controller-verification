@@ -27,14 +27,13 @@ module dram_model #(
     int unsigned activate_after_pre [BANKS], activate_after_act [BANKS];
     int unsigned write_recovered [BANKS];
     logic [31:0] storage [BANKS * WORDS_PER_BANK];
-    wire [31:0] index_word = int'(bank) * WORDS_PER_BANK +
-                             int'({open_row[bank], col});
-    logic all_precharged;
-    always_comb begin
-        all_precharged = !(|active);
-        for (int b = 0; b < BANKS; b++)
-            if (cycle < activate_after_pre[b]) all_precharged = 0;
+    localparam INDEX_BITS = $clog2(BANKS * WORDS_PER_BANK);
+    wire [INDEX_BITS-1:0] index_word = INDEX_BITS'({bank, open_row[bank], col});
+    wire [BANKS-1:0] refresh_bank_ready;
+    for (genvar b = 0; b < BANKS; b++) begin : refresh_readiness
+        assign refresh_bank_ready[b] = !active[b] && (cycle >= activate_after_pre[b]);
     end
+    wire all_precharged = &refresh_bank_ready;
 
     always @(posedge clk) begin
         if (rst) begin
