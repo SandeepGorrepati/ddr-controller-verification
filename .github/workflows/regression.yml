@@ -33,6 +33,26 @@ jobs:
           set -euo pipefail
           iverilog -g2012 -s tb_dram_model -o build/dram tb/dram_model.sv tb/tb_dram_model.sv
           vvp build/dram | tee proof/dram-model.log
+      - uses: actions/checkout@v4
+        with:
+          repository: SandeepGorrepati/rv32i-5stage-pipelined-core
+          ref: 3cdf7db99dc6e27ce74ecaf16642eea22ffd36a3
+          path: cpu
+          persist-credentials: false
+      - name: Scheduled DRAM and CPU simulation
+        shell: bash
+        run: |
+          set -euo pipefail
+          # x1=42; store/load at 0; x3=x2+1; store/load at 64; x10=x2+x4; loop
+          printf '%s\n' 02a00093 00102023 00002103 00110193 04302023 04002203 00410533 0000006f > build/soc.hex
+          for i in {1..56}; do echo 00000013 >> build/soc.hex; done
+          src=(cpu/rtl/*.sv rtl/dram_scheduler.sv tb/dram_model.sv tb/tb_subsystem.sv)
+          iverilog -g2012 -s tb_subsystem -o build/soc "${src[@]}"
+          vvp build/soc | tee proof/soc.log
+          grep -F 'PASS: 192 shadow transfers + 4 CPU transfers x10=85' proof/soc.log
+          iverilog -g2012 -DEARLY_COLUMN -s tb_subsystem -o build/early "${src[@]}"
+          if vvp build/early >proof/early.log 2>&1; then exit 1; fi
+          grep -F 'DRAM violation=3' proof/early.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
